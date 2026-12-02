@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TWRP-only components not present in the crDroid manifest.
+     Pinned to the revisions used by the tested 12.13 build. -->
+<manifest>
+  <remote name="twrp-test" fetch="https://github.com/TWRP-Test" />
+  <remote name="phh" fetch="https://github.com/" />
+
+  <project path="vendor/twrp"
+           name="android_vendor_twrp"
+           remote="twrp-test"
+           revision="4c5070577457a8dbb87f71ed53925cb56b397234" />
+  <project path="external/lvgl"
+           name="android_external_lvgl"
+           remote="twrp-test"
+           revision="992dd52fc5112b24845078ea60c1cf1e2e27c5b5" />
+  <project path="external/libmicrohttpd"
+           name="android_external_libmicrohttpd"
+           remote="twrp-test"
+           revision="37408f6e22f1fe935129e11f1a5c9a5091b4b97a" />
+  <project path="external/magisk-prebuilt"
+           name="external_magisk-prebuilt"
+           remote="twrp-test"
+           revision="06808ed6045f6fdd7752124aba94b9698463c92c" />
+  <project path="external/lptools"
+           name="phhusson/vendor_lptools"
+           remote="phh"
+           revision="c8be7de57b80eab61a6f94ec86464a01fb9056f2" />
+</manifest>

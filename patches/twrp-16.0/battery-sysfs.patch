@@ -1,0 +1,57 @@
+--- a/recovery_utils/battery_utils.cpp
++++ b/recovery_utils/battery_utils.cpp
+@@ -19,11 +19,39 @@
+ #include <stdint.h>
+ #include <unistd.h>
+ 
++#include <android-base/file.h>
+ #include <android-base/logging.h>
++#include <android-base/strings.h>
+ #include <android/binder_manager.h>
+ #include <health-shim/shim.h>
+ #include <healthhalutils/HealthHalUtils.h>
+ 
++namespace {
++
++// TWRP: recovery may not have a working health HAL (service disabled and the
++// VINTF manifest removed), which makes AOSP fall back to 100%/charging.
++// Read the kernel power_supply nodes directly first.
++bool ReadBatterySysfs(int* capacity, bool* charging) {
++  static const char* kDirs[] = {"/sys/class/power_supply/battery",
++                                "/sys/class/power_supply/bms"};
++  for (const char* dir : kDirs) {
++    std::string cap;
++    if (!android::base::ReadFileToString(std::string(dir) + "/capacity", &cap)) continue;
++    int c = atoi(cap.c_str());
++    if (c < 0 || c > 100) continue;
++    std::string status;
++    android::base::ReadFileToString(std::string(dir) + "/status", &status);
++    bool ch = status.find("Charg") != std::string::npos ||
++              status.find("Full") != std::string::npos;
++    *capacity = c;
++    *charging = ch;
++    return true;
++  }
++  return false;
++}
++
++}  // namespace
++
+ BatteryInfo GetBatteryInfo() {
+   using android::hardware::health::V2_0::get_health_service;
+   using HidlHealth = android::hardware::health::V2_0::IHealth;
+@@ -32,6 +60,14 @@
+   using aidl::android::hardware::health::IHealth;
+   using aidl::android::hardware::health::toString;
+   using std::string_literals::operator""s;
++  int sys_capacity = -1;
++  bool sys_charging = false;
++  if (ReadBatterySysfs(&sys_capacity, &sys_charging)) {
++    LOG(INFO) << "battery from sysfs: capacity " << sys_capacity
++              << ", charging " << sys_charging;
++    return BatteryInfo{sys_charging, sys_capacity};
++  }
++
+ 
+   auto service_name = IHealth::descriptor + "/default"s;
+   // VINTF declarations are fixed for this recovery process. Cache only the

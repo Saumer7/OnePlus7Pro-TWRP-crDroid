@@ -1,0 +1,12 @@
+diff --git a/Android.bp b/Android.bp
+index 298ee05..c911d09 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -40,6 +40,7 @@ cc_library {
+     name: "libwebm_mkvmuxer",
+     host_supported: true,
+     vendor_available: true,
++    recovery_available: true,
+     export_include_dirs: ["."],
+     cflags: [
+         "-Wall",

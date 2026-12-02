@@ -1,0 +1,14 @@
+# Ported from the vendor image for TWRP FBE decryption (guacamole).
+# Started together with keymaster as soon as hwservicemanager is ready;
+# gatekeeper is only needed for the credential check, but starting it early
+# keeps the HIDL registration deterministic.
+on property:hwservicemanager.ready=true
+    wait /dev/qseecom 10
+    start gatekeeper-1-0
+
+service gatekeeper-1-0 /system/bin/hw/android.hardware.gatekeeper@1.0-service-qti
+    class early_hal
+    user system
+    group system drmrpc
+    seclabel u:r:recovery:s0
+    disabled

@@ -1,0 +1,37 @@
+diff --git a/Android.bp b/Android.bp
+index 39c3a5a..52cd6fc 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -384,8 +384,32 @@ cc_library_shared {
+     export_include_dirs: ["ng/include"],
+ }
+ 
++// Same helpers, linked against KeyMint V5, for modules that also use
++// keystore2 V6 (AOSP 17): vold/recovery.
++cc_library {
++    name: "lib_android_keymaster_keymint_utils_v5",
++    recovery_available: true,
++    vendor_available: true,
++    srcs: [
++        "ng/KeyMintUtils.cpp",
++    ],
++    defaults: [
++        "keymaster_defaults",
++    ],
++    shared_libs: [
++        "android.hardware.security.keymint-V5-ndk",
++        "libbase",
++        "libhardware",
++    ],
++    export_include_dirs: [
++        "ng/include",
++        "include",
++    ],
++}
++
+ cc_library {
+     name: "lib_android_keymaster_keymint_utils",
++    recovery_available: true,
+     vendor_available: true,
+     srcs: [
+         "ng/KeyMintUtils.cpp",

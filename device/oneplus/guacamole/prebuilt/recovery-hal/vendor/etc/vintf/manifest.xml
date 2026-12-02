@@ -1,0 +1,33 @@
+<manifest version="1.0" type="device">
+    <!-- TWRP: recovery ramdisk has no VINTF framework manifest, which made
+         hwservicemanager disable itself ("HIDL is not supported on this
+         device") and keystore2 fail with HARDWARE_TYPE_UNAVAILABLE.
+         These fragments declare the HIDL services recovery actually uses. -->
+    <hal>
+        <name>android.hidl.manager</name>
+        <transport>hwbinder</transport>
+        <version>1.2</version>
+        <interface>
+            <name>IServiceManager</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+    <hal format="hidl">
+        <name>android.hardware.keymaster</name>
+        <transport>hwbinder</transport>
+        <version>4.0</version>
+        <interface>
+            <name>IKeymasterDevice</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+    <hal format="hidl">
+        <name>android.hardware.gatekeeper</name>
+        <transport>hwbinder</transport>
+        <version>1.0</version>
+        <interface>
+            <name>IGatekeeper</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+</manifest>

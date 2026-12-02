@@ -1,0 +1,9 @@
+# ueventd rules for the QCOM TEE stack in recovery.
+# The recovery ramdisk only parses /system/etc/ueventd.rc and /vendor/etc/ueventd.rc,
+# so the vendor partition rules for qseecom/ion must be repeated here.
+/dev/ion                   0664   system     system
+/dev/qseecom               0660   system     drmrpc
+/dev/qce                   0660   system     drmrpc
+/dev/smcinvoke             0660   system     drmrpc
+/dev/qsee_ipc_irq_spss     0660   system     drmrpc
+/dev/pft                   0660   system     drmrpc

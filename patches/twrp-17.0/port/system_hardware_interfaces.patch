@@ -1,0 +1,12 @@
+diff --git a/keystore2/aidl/Android.bp b/keystore2/aidl/Android.bp
+index f08e245..39ac60c 100644
+--- a/keystore2/aidl/Android.bp
++++ b/keystore2/aidl/Android.bp
+@@ -19,6 +19,7 @@ package {
+ aidl_interface {
+     name: "android.system.keystore2",
+     vendor_available: true,
++    recovery_available: true,
+     srcs: ["android/system/keystore2/*.aidl"],
+     defaults: ["android.hardware.security.keymint-latest-defaults"],
+     stability: "vintf",

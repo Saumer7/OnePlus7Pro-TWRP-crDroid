@@ -1,0 +1,58 @@
+diff --git a/build/soong/Android.bp b/build/soong/Android.bp
+index 295a6af8..0b8cea91 100644
+--- a/build/soong/Android.bp
++++ b/build/soong/Android.bp
+@@ -21,18 +21,8 @@ bootstrap_go_package {
+ lineage_generator {
+     name: "generated_kernel_includes",
+ 
+-    // The headers make command
+-    cmd: "set -e; " +
+-         "if [ -n \"$(TARGET_KERNEL_PLATFORM_TARGET)\" ]; then " +
+-         "    pushd $(KERNEL_PATH); " +
+-         "    ./tools/bazel --output_user_root=$(KERNEL_BUILD_OUT_PREFIX)$(genDir)/bazel-out --output_root=$(KERNEL_BUILD_OUT_PREFIX)$(genDir)/bazel-out run --experimental_convenience_symlinks=ignore --cpu=$(KERNEL_ARCH) //$(TARGET_KERNEL_SOURCE):$(TARGET_KERNEL_PLATFORM_TARGET)_uapi_headers_dist -- --destdir=$(KERNEL_BUILD_OUT_PREFIX)$(genDir); " +
+-         "    popd; " +
+-         "    gzip -d $(KERNEL_BUILD_OUT_PREFIX)$(genDir)/kernel-uapi-headers.tar.gz; " +
+-         "    tar -xf $(KERNEL_BUILD_OUT_PREFIX)$(genDir)/kernel-uapi-headers.tar -C $(KERNEL_BUILD_OUT_PREFIX)$(genDir); " +
+-         "else " +
+-         "    $(PATH_OVERRIDE_SOONG) $(KERNEL_MAKE_CMD) $(KERNEL_MAKE_FLAGS) -C $(TARGET_KERNEL_SOURCE) O=$(KERNEL_BUILD_OUT_PREFIX)$(genDir) ARCH=$(KERNEL_ARCH) $(KERNEL_CROSS_COMPILE) headers_install; " +
+-         "fi; " +
+-         "vendor/lineage/tools/clean_headers.sh $(KERNEL_BUILD_OUT_PREFIX)$(genDir)",
++    // TWRP port: use pre-generated kernel headers (no kernel source build)
++    cmd: "set -e; mkdir -p $(genDir) && cp -a device/oneplus/guacamole/prebuilt/kernel-headers/. $(genDir)/ && vendor/lineage/tools/clean_headers.sh $(genDir)",
+ 
+     // Directories that can be imported by a cc_* module generated_headers property
+     export_include_dirs: [
+@@ -44,12 +34,9 @@ lineage_generator {
+     ],
+ 
+     // Sources for dependency tracking
+-    dep_root: "$(TARGET_KERNEL_SOURCE)",
++    dep_root: "device/oneplus/guacamole/prebuilt/kernel-headers",
+     dep_files: [
+-        "Makefile",
+-        "include/**/*",
+-        "arch/$(KERNEL_ARCH)/include/**/*",
+-        "techpack/audio/include/**/*",
++        "usr/**/*",
+     ],
+ }
+ 
+diff --git a/build/tasks/kernel.mk b/build/tasks/kernel.mk.disabled-for-twrp
+similarity index 100%
+rename from build/tasks/kernel.mk
+rename to build/tasks/kernel.mk.disabled-for-twrp
+diff --git a/config/common.mk b/config/common.mk
+index ed7984e4..bd915d97 100644
+--- a/config/common.mk
++++ b/config/common.mk
+@@ -126,7 +126,8 @@ PRODUCT_RESTRICT_VENDOR_FILES := false
+ 
+ ifneq ($(TARGET_DISABLE_EPPE),true)
+ # Require all requested packages to exist
+-$(call enforce-product-packages-exist-internal,$(lastword $(_include_stack)),product_manifest.xml rild Calendar android.hidl.memory@1.0-impl.vendor vndk_apex_snapshot_package)
++# TWRP partial product: skip PRODUCT_PACKAGES existence enforcement
++#$(call enforce-product-packages-exist-internal,$(lastword $(_include_stack)),product_manifest.xml rild Calendar android.hidl.memory@1.0-impl.vendor vndk_apex_snapshot_package)
+ endif
+ 
+ # Bootanimation

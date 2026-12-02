@@ -1,0 +1,12 @@
+diff --git a/Android.bp b/Android.bp
+index 1114e56..a17e4a8 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -386,6 +386,7 @@ cc_library_shared {
+ 
+ cc_library {
+     name: "lib_android_keymaster_keymint_utils",
++    recovery_available: true,
+     vendor_available: true,
+     srcs: [
+         "ng/KeyMintUtils.cpp",

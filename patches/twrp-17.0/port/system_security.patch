@@ -1,0 +1,9 @@
+diff --git a/keystore2/keystore2.rc b/keystore2/keystore2.rc
+index e669b18b..26d78e65 100644
+--- a/keystore2/keystore2.rc
++++ b/keystore2/keystore2.rc
+@@ -14,4 +14,3 @@ service keystore2 /system/bin/keystore2 /data/misc/keystore
+     # The default memlock limit of 65536 bytes is too low for keystore.
+     rlimit memlock unlimited unlimited
+     # Reboot to bootloader if Keystore crashes more than 4 times before `sys.boot_completed`.
+-    critical window=0

@@ -1,0 +1,69 @@
+diff --git a/init/Android.bp b/init/Android.bp
+index 5a68ddb2d..67906825b 100644
+--- a/init/Android.bp
++++ b/init/Android.bp
+@@ -281,6 +281,9 @@ cc_defaults {
+ cc_library_static {
+     name: "libinit",
+     defaults: ["libinit_defaults"],
++    visibility: [
++        "//bootable/recovery:__subpackages__",
++    ],
+ }
+ 
+ cc_library_static {
+@@ -339,7 +342,7 @@ cc_binary {
+     name: "init_second_stage",
+     defaults: ["init_second_stage_defaults"],
+     static_libs: ["libinit"],
+-    visibility: ["//visibility:any_system_partition"],
++    visibility: ["//bootable/recovery", "//visibility:any_system_partition"],
+     required: [
+         "init.rc",
+         "ueventd.rc",
+@@ -355,6 +358,7 @@ cc_binary {
+     name: "init_second_stage.recovery",
+     defaults: ["init_second_stage_defaults"],
+     static_libs: ["libinit"],
++    visibility: ["//bootable/recovery", "//visibility:any_system_partition"],
+     recovery: true,
+     cflags: ["-DRECOVERY"],
+     exclude_static_libs: [
+diff --git a/init/selinux.cpp b/init/selinux.cpp
+index 4baf9a4fe..52d731536 100644
+--- a/init/selinux.cpp
++++ b/init/selinux.cpp
+@@ -101,11 +101,16 @@ namespace {
+ enum EnforcingStatus { SELINUX_PERMISSIVE, SELINUX_ENFORCING };
+ 
+ EnforcingStatus StatusFromProperty() {
+-    std::string value;
+-    if (android::fs_mgr::GetKernelCmdline("androidboot.selinux", &value) && value == "permissive") {
+-        return SELINUX_PERMISSIVE;
+-    }
+-    if (android::fs_mgr::GetBootconfig("androidboot.selinux", &value) && value == "permissive") {
++    // TWRP: recovery needs permissive because the recovery ramdisk ships only
++    // the platform policy while the ported vendor HALs (qseecomd, keymaster,
++    // gatekeeper, keystore2) need vendor domains. On guacamole the same boot
++    // image also boots the installed Android (the bootloader sets
++    // force_normal_boot=1), and *Android's* init (from /system) decides SELinux
++    // from androidboot.selinux. Therefore recovery cannot rely on that flag:
++    // be permissive only when the bootloader reports a recovery boot.
++    std::string mode;
++    if ((android::fs_mgr::GetKernelCmdline("androidboot.mode", &mode) && mode == "recovery") ||
++        (android::fs_mgr::GetBootconfig("androidboot.mode", &mode) && mode == "recovery")) {
+         return SELINUX_PERMISSIVE;
+     }
+     return SELINUX_ENFORCING;
+diff --git a/libusbhost/Android.bp b/libusbhost/Android.bp
+index f8a73ad18..9ffa4a390 100644
+--- a/libusbhost/Android.bp
++++ b/libusbhost/Android.bp
+@@ -20,6 +20,7 @@ package {
+ 
+ cc_library {
+     name: "libusbhost",
++    recovery_available: true,
+     vendor_available: true,
+     host_supported: true,
+     srcs: ["usbhost.c"],
