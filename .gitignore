@@ -1,0 +1,18 @@
+*.img
+*.img.gz
+out/
+src/
+logs/
+ccache/
+attic/
+base/
+edl/
+publish/
+
+# build-time manifest repo
+manifest/.git/
+# generated from the target ROM (fetch-prebuilt.sh)
+/prebuilt/
+tmp/
+/device/oneplus/guacamole/prebuilt/Image
+/device/oneplus/guacamole/prebuilt/dtb/guacamole.dtb

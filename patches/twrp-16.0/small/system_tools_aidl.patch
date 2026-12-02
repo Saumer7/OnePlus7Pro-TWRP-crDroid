@@ -1,0 +1,12 @@
+diff --git a/Android.bp b/Android.bp
+index 32178a9a..35af9420 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -1122,6 +1122,7 @@ cc_library_static {
+     name: "aidl-analyzer-main",
+     host_supported: true,
+     vendor_available: true,
++    recovery_available: true,
+     shared_libs: [
+         "libbase",
+         "libbinder",

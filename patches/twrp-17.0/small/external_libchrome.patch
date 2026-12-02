@@ -1,0 +1,12 @@
+diff --git a/Android.bp b/Android.bp
+index fe939ad717..bfafb85541 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -902,6 +902,7 @@ cc_library {
+         "//packages/modules/Bluetooth:__subpackages__",
+         "//system/core/fs_mgr/libfs_avb",
+         "//system/core/fs_mgr/libsnapshot",
++        "//system/vold:__subpackages__",
+         "//system/security/keystore",
+         "//system/update_engine",
+         "//test/sts/tests/hostside/securityPatch:__subpackages__",

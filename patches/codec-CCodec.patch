@@ -1,0 +1,37 @@
+diff --git a/media/codec2/sfplugin/CCodec.cpp b/media/codec2/sfplugin/CCodec.cpp
+index ea44e121d4..a64796fad6 100644
+--- a/media/codec2/sfplugin/CCodec.cpp
++++ b/media/codec2/sfplugin/CCodec.cpp
+@@ -1643,6 +1643,24 @@ void CCodec::configure(const sp<AMessage> &msg) {
+                         // this assumption.
+                         format = HAL_PIXEL_FORMAT_YV12;
+                     }
++                    // QTI C2 returns VENUS_NV12_UBWC for the vendor flexible YUV mapping.
++                    // AOSP cannot expose UBWC through MediaCodec.getOutputImage().
++                    // For ByteBuffer 8-bit decoders, keep a framework YUV format and let the
++                    // vendor component run its UBWC -> linear NV12 conversion instead.
++                    const bool skipVendorFlexYuv =
++                            !(config->mDomain & Config::IS_ENCODER)
++                            && surface == nullptr
++                            && (format == COLOR_FormatYUV420Flexible
++                                    || format == COLOR_FormatYUV420Planar
++                                    || format == COLOR_FormatYUV420PackedPlanar
++                                    || format == COLOR_FormatYUV420SemiPlanar
++                                    || format == COLOR_FormatYUV420PackedSemiPlanar)
++                            && base::GetBoolProperty(
++                                    "debug.stagefright.skip_flexible_yuv_bytebuffer",
++                                    base::GetBoolProperty("ro.vendor.media.skip_flexible_yuv_bytebuffer", false));
++                    if (skipVendorFlexYuv) {
++                        format = COLOR_FormatYUV420SemiPlanar;
++                    } else {
+                     switch (format) {
+                         case COLOR_FormatYUV420Flexible:
+                             format = COLOR_FormatYUV420Planar;
+@@ -1678,6 +1696,7 @@ void CCodec::configure(const sp<AMessage> &msg) {
+                             // No-op
+                             break;
+                     }
++                    }
+                 }
+             }
+ 

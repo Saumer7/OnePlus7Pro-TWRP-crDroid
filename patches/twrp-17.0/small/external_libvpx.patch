@@ -1,0 +1,89 @@
+diff --git a/Android.bp b/Android.bp
+index 66b29bdcd..f2f4d43b4 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -1508,6 +1508,7 @@ cc_library_static {
+     defaults: ["libvpx_defaults"],
+     host_supported: true,
+     vendor_available: true,
++    recovery_available: true,
+     visibility: ["//visibility:private"],
+ 
+     cflags: [
+@@ -1532,6 +1533,7 @@ cc_library_static {
+     defaults: ["libvpx_defaults"],
+     host_supported: true,
+     vendor_available: true,
++    recovery_available: true,
+     visibility: ["//visibility:private"],
+ 
+     cflags: [
+@@ -1556,6 +1558,7 @@ cc_library_static {
+     defaults: ["libvpx_defaults"],
+     host_supported: true,
+     vendor_available: true,
++    recovery_available: true,
+     visibility: ["//visibility:private"],
+ 
+     cflags: [
+@@ -1596,6 +1599,7 @@ cc_library_static {
+     defaults: ["libvpx_defaults"],
+     host_supported: true,
+     vendor_available: true,
++    recovery_available: true,
+     visibility: ["//visibility:private"],
+ 
+     cflags: [
+@@ -1616,6 +1620,7 @@ cc_library_static {
+     defaults: ["libvpx_defaults"],
+     host_supported: true,
+     vendor_available: true,
++    recovery_available: true,
+     visibility: ["//visibility:private"],
+ 
+     cflags: [
+@@ -1640,6 +1645,7 @@ cc_library_static {
+     defaults: ["libvpx_defaults"],
+     host_supported: true,
+     vendor_available: true,
++    recovery_available: true,
+     visibility: ["//visibility:private"],
+ 
+     cflags: [
+@@ -1664,6 +1670,7 @@ cc_library_static {
+     defaults: ["libvpx_defaults"],
+     host_supported: true,
+     vendor_available: true,
++    recovery_available: true,
+     visibility: ["//visibility:private"],
+ 
+     cflags: [
+@@ -1692,6 +1699,7 @@ cc_library_static {
+     defaults: ["libvpx_defaults"],
+     host_supported: true,
+     vendor_available: true,
++    recovery_available: true,
+     visibility: ["//visibility:private"],
+ 
+     cflags: [
+@@ -1723,6 +1731,7 @@ cc_library {
+     name: "libvpx",
+     defaults: ["libvpx_defaults"],
+     vendor_available: true,
++    recovery_available: true,
+     host_supported: true,
+     version_script: "exports.lds",
+ 
+diff --git a/exports.lds b/exports.lds
+index de9ce5f2e..d67c42d8c 100644
+--- a/exports.lds
++++ b/exports.lds
+@@ -1,6 +1,8 @@
+ {
+     global:
+         vpx_codec_*;
++        vpx_img_alloc;
++        vpx_img_free;
+         vpx_img_wrap;
+         vpx_img_set_rect;
+     local: *;

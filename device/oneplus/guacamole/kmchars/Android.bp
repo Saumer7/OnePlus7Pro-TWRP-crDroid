@@ -1,0 +1,17 @@
+cc_binary {
+    name: "kmchars",
+    srcs: ["kmchars.cpp"],
+    shared_libs: [
+        "android.hardware.keymaster@4.0",
+        "libkeymaster4support",
+        "libhidlbase",
+        "libbase",
+        "liblog",
+        "libutils",
+    ],
+    vendor: true,
+    cflags: [
+        "-Wall",
+        "-Wno-unused-parameter",
+    ],
+}

@@ -1,0 +1,8 @@
+TWRP 16.0 for OnePlus 7 Pro (guacamole)
+
+- bootable/recovery, system/vold patches: GPLv2 (TWRP)
+- device tree: Apache-2.0 (crDroid/LineageOS)
+- prebuilt kernel Image/DTB: GPLv2 (crDroid kernel source)
+- prebuilt/recovery-hal/extra/libion.so: Apache-2.0 (AOSP)
+- prebuilt/recovery-hal/extra/libxml2.so: MIT (libxml2)
+- Qualcomm/OnePlus proprietary HAL binaries are NOT included.

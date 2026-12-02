@@ -1,0 +1,12 @@
+diff --git a/Android.bp b/Android.bp
+index 2a3bf4d..2168014 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -60,6 +60,7 @@ cc_binary {
+     shared_libs: ["libext2_uuid"],
+     static_libs: ["libgptf"],
+     visibility: [
++        "//bootable/recovery",
+         "//build/make/tools/otatools_package",
+         "//device/google/desktop/common/layout",
+         "//vendor:__subpackages__",

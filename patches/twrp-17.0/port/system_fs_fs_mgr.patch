@@ -1,0 +1,64 @@
+diff --git a/libdm/dm_target.cpp b/libdm/dm_target.cpp
+index f6b5d36c..55a40405 100644
+--- a/libdm/dm_target.cpp
++++ b/libdm/dm_target.cpp
+@@ -305,7 +305,9 @@ std::string DmTargetDefaultKey::GetParameterString() const {
+     argv.emplace_back(cipher_);
+     argv.emplace_back(key_);
+     if (!use_legacy_options_format_) {
+-        argv.emplace_back("0");  // iv_offset
++        // TWRP: iv_offset must match what the installed system used (the
++        // underlying partition's start sector); upstream hardcodes "0".
++        argv.emplace_back(std::to_string(iv_offset_));
+     }
+     argv.emplace_back(blockdev_);
+     argv.push_back(std::to_string(start_sector_));
+diff --git a/libdm/include/libdm/dm_target.h b/libdm/include/libdm/dm_target.h
+index 97b68a06..fb7ede89 100644
+--- a/libdm/include/libdm/dm_target.h
++++ b/libdm/include/libdm/dm_target.h
+@@ -305,12 +305,18 @@ class DmTargetDefaultKey final : public DmTarget {
+     void SetUseLegacyOptionsFormat() { use_legacy_options_format_ = true; }
+     void SetSetDun() { set_dun_ = true; }
+     void SetWrappedKeyV0() { is_hw_wrapped_ = true; }
++    // TWRP: upstream hardcodes iv_offset 0, but the installed ROM passes the
++    // block device's partition start sector here (it ends up in the dm table's
++    // iv_offset slot). A mismatch silently decrypts every sector with the wrong
++    // IV, so the filesystem magic is unreadable even though the key is right.
++    void SetIvOffset(uint64_t iv_offset) { iv_offset_ = iv_offset; }
+ 
+   private:
+     std::string cipher_;
+     std::string key_;
+     std::string blockdev_;
+     uint64_t start_sector_;
++    uint64_t iv_offset_ = 0;
+     bool use_legacy_options_format_ = false;
+     bool set_dun_ = false;
+     bool is_hw_wrapped_ = false;
+diff --git a/libsnapshot/include/libsnapshot/snapshot.h b/libsnapshot/include/libsnapshot/snapshot.h
+index a03d8547..41881e19 100644
+--- a/libsnapshot/include/libsnapshot/snapshot.h
++++ b/libsnapshot/include/libsnapshot/snapshot.h
+@@ -412,6 +412,10 @@ class SnapshotManager final : public ISnapshotManager {
+ 
+     bool UpdateUsesUblk();
+     // Add new public entries above this line.
++    // Unmap all partitions that were mapped by CreateLogicalAndSnapshotPartitions.
++    // This should only be called in recovery.
++    bool UnmapAllPartitionsInRecovery();
++
+ 
+   private:
+     FRIEND_TEST(SnapshotTest, CleanFirstStageMount);
+@@ -800,10 +804,6 @@ class SnapshotManager final : public ISnapshotManager {
+     // Implementation of UnmapAllSnapshots(), with the lock provided.
+     bool UnmapAllSnapshots(LockedFile* lock);
+ 
+-    // Unmap all partitions that were mapped by CreateLogicalAndSnapshotPartitions.
+-    // This should only be called in recovery.
+-    bool UnmapAllPartitionsInRecovery();
+-
+     // Check no snapshot overflows. Note that this returns false negatives if the snapshot
+     // overflows, then is remapped and not written afterwards.
+     bool EnsureNoOverflowSnapshot(LockedFile* lock);

@@ -1,0 +1,28 @@
+diff --git a/Android.bp b/Android.bp
+index df6db0ba0..866f63433 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -2,6 +2,7 @@ package {
+     default_applicable_licenses: ["external_freetype_license"],
+     // FreeType will be deprecated and migrate to Skrifa. (b/405267306)
+     default_visibility: [
++        "//bootable/recovery:__subpackages__",
+         "//cts/hostsidetests/securitybulletin/securityPatch:__subpackages__",
+         "//device/google/cuttlefish/host/frontend/webrtc",
+         "//device/google/cuttlefish/host/libs/confui",
+@@ -83,6 +84,7 @@ cc_defaults {
+     host_supported: true,
+     // TODO(b/153609531): remove when no longer needed.
+     native_bridge_supported: true,
++    recovery_available: true,
+ 
+     // compile in ARM mode, since the glyph loader/renderer is a hotspot
+     // when loading complex pages in the browser
+@@ -194,6 +196,7 @@ cc_library {
+         "//apex_available:platform"
+     ],
+     visibility: [
++        "//bootable/recovery",
+         // libft2 is needed by build/soong/cc here: https://source.corp.google.com/h/googleplex-android/platform/superproject/main/+/main:build/soong/cc/Android.bp;l=153;drc=beae6368054d4b56425cdf4705f10804617fdeaa
+         "//build/soong/cc",
+         "//cts/hostsidetests/securitybulletin/securityPatch:__subpackages__",

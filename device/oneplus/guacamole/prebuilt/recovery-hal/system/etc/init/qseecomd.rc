@@ -1,0 +1,18 @@
+# QSEECom listener daemon.
+#
+# qseecomd registers the QSEECom listener with the kernel and afterwards sets
+# vendor.sys.listeners.registered. The QTI Keymaster TA needs that listener for
+# secure-storage operations: without it key generation fails with
+# KM_ERROR_SECURE_HW_COMMUNICATION_FAILED (-49) and operations on existing key
+# blobs fail too. keymaster-4-0 therefore starts only after the property is set
+# (see android.hardware.keymaster@4.0-service-qti.rc).
+on init
+    wait /dev/qseecom 10
+    start qseecomd
+
+service qseecomd /system/bin/qseecomd
+    class core
+    user root
+    group root
+    seclabel u:r:recovery:s0
+    disabled

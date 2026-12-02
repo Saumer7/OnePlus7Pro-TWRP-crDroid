@@ -1,0 +1,12 @@
+diff --git a/Android.bp b/Android.bp
+index ae10e23..3d73942 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -48,6 +48,7 @@ build = ["sources.bp"]
+ 
+ cc_library_static {
+     name: "libscrypt_static",
++    recovery_available: true,
+     defaults: ["libscrypt_sources"],
+     shared_libs: ["libcrypto"],
+     sdk_version: "17",

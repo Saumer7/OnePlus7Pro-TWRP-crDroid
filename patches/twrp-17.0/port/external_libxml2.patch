@@ -1,0 +1,22 @@
+diff --git a/Android.bp b/Android.bp
+index f36501a1..25b6267b 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -134,6 +134,7 @@ cc_library {
+     defaults: ["libxml2-defaults"],
+     vendor_available: true,
+     product_available: true,
++    recovery_available: true,
+     host_supported: true,
+     target: {
+         android: {
+@@ -155,6 +156,9 @@ cc_library {
+         product: {
+             exclude_shared_libs: ["libandroidicu"],
+         },
++        recovery: {
++            exclude_shared_libs: ["libandroidicu"],
++        },
+     },
+     apex_available: [
+         "//apex_available:platform",

@@ -1,0 +1,21 @@
+# Ported from the vendor image for TWRP FBE decryption (guacamole).
+# Must be up before TWRP's recovery binary runs DecryptData() (metadata
+# decryption goes through the keymaster HIDL HAL), so start as soon as
+# hwservicemanager is ready instead of late-init.
+#
+# The HAL polls vendor.sys.listeners.registered (set by qseecomd once its TEE
+# listeners are registered) and only then registers with hwservicemanager.
+# If qseecomd fails, fall back to setting the property after a grace period so
+# keymaster still registers (TEE key operations then fail, but keystore2 and
+# the rest of recovery keep working and the failure stays diagnosable).
+on property:hwservicemanager.ready=true
+    wait /dev/qseecom 10
+    exec_background -- /system/bin/sh /system/bin/twrp-wait-listeners.sh
+    start keymaster-4-0
+
+service keymaster-4-0 /system/bin/hw/android.hardware.keymaster@4.0-service-qti
+    class early_hal
+    user system
+    group system drmrpc
+    seclabel u:r:recovery:s0
+    disabled

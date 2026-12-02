@@ -1,0 +1,36 @@
+diff --git a/android/Android.bp b/android/Android.bp
+index cc18187..3dd2d48 100644
+--- a/android/Android.bp
++++ b/android/Android.bp
+@@ -65,6 +65,7 @@ cc_library_static {
+     name: "libsqlite3_android",
+     defaults: ["libsqlite3_android_defaults"],
+     vendor_available: true,
++    recovery_available: true,
+     native_bridge_supported: true,
+     target: {
+         android: {
+diff --git a/dist/Android.bp b/dist/Android.bp
+index d10c8bb..c017e33 100644
+--- a/dist/Android.bp
++++ b/dist/Android.bp
+@@ -147,6 +147,7 @@ cc_library {
+     ],
+     product_available: true,
+     vendor_available: true,
++    recovery_available: true,
+     native_bridge_supported: true,
+ 
+     target: {
+@@ -183,6 +184,11 @@ cc_library {
+             exclude_shared_libs: ["libandroidicu"],
+             exclude_static_libs: ["libsqlite3_android"],
+         },
++        recovery: {
++            cflags: ["-USQLITE_ENABLE_ICU"],
++            exclude_shared_libs: ["libandroidicu"],
++            exclude_static_libs: ["libsqlite3_android"],
++        },
+     },
+     apex_available: [
+         "//apex_available:platform",

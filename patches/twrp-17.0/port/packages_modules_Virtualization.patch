@@ -1,0 +1,45 @@
+diff --git a/build/microdroid/Android.bp b/build/microdroid/Android.bp
+index 0305f2b99..7c77ff109 100644
+--- a/build/microdroid/Android.bp
++++ b/build/microdroid/Android.bp
+@@ -513,9 +513,7 @@ avb_add_hash_footer_defaults {
+     },
+ }
+ 
+-MICRODROID_GKI_ROLLBACK_INDEX = select(soong_config_variable("ANDROID", "platform_security_patch_timestamp"), {
+-    any @ val: val,
+-})
++MICRODROID_GKI_ROLLBACK_INDEX = 0
+ 
+ avb_add_hash_footer_defaults {
+     name: "microdroid_kernel_cap_defaults",
+diff --git a/guest/service_vm/Android.bp b/guest/service_vm/Android.bp
+index 257d1028d..57ec33b58 100644
+--- a/guest/service_vm/Android.bp
++++ b/guest/service_vm/Android.bp
+@@ -56,9 +56,7 @@ filegroup {
+ 
+ // This name is reserved and recognized by pvmfw; see guest/pvmfw/README.md.
+ SERVICE_VM_NAME = "rkp_vm"
+-SERVICE_VM_VERSION = select(soong_config_variable("ANDROID", "platform_security_patch_timestamp"), {
+-    any @ val: val,
+-})
++SERVICE_VM_VERSION = 0
+ 
+ avb_add_hash_footer {
+     name: "service_vm_signed",
+diff --git a/guest/trusty/security_vm/vm/Android.bp b/guest/trusty/security_vm/vm/Android.bp
+index 4c926fe38..733e0134e 100644
+--- a/guest/trusty/security_vm/vm/Android.bp
++++ b/guest/trusty/security_vm/vm/Android.bp
+@@ -119,9 +119,7 @@ filegroup {
+ // python -c "import hashlib; print(hashlib.sha256(b'trusty_security_vm_salt').hexdigest())"
+ trusty_security_vm_salt = "75a71e967c1a1e0f805cca20465e7acf83e6a04e567a67c426d8b5a94f8d61c5"
+ 
+-TRUSTY_SECURITY_VM_VERSION = select(soong_config_variable("ANDROID", "platform_security_patch_timestamp"), {
+-    any @ val: val,
+-})
++TRUSTY_SECURITY_VM_VERSION = 0
+ 
+ avb_add_hash_footer {
+     name: "trusty_security_vm_signed_bin",

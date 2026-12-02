@@ -1,0 +1,108 @@
+diff --git a/gatekeeper/aidl/Android.bp b/gatekeeper/aidl/Android.bp
+index 95bbe768c4..72004c47ec 100644
+--- a/gatekeeper/aidl/Android.bp
++++ b/gatekeeper/aidl/Android.bp
+@@ -10,6 +10,7 @@ package {
+ aidl_interface {
+     name: "android.hardware.gatekeeper",
+     vendor_available: true,
++    recovery_available: true,
+     defaults: [
+         "android.hardware.security.keymint-latest-defaults",
+     ],
+diff --git a/security/authgraph/aidl/Android.bp b/security/authgraph/aidl/Android.bp
+index cb451981b4..71af73b76f 100644
+--- a/security/authgraph/aidl/Android.bp
++++ b/security/authgraph/aidl/Android.bp
+@@ -24,6 +24,7 @@ package {
+ aidl_interface {
+     name: "android.hardware.security.authgraph",
+     vendor_available: true,
++    recovery_available: true,
+     srcs: [
+         "android/hardware/security/authgraph/*.aidl",
+     ],
+diff --git a/security/keymint/aidl/Android.bp b/security/keymint/aidl/Android.bp
+index 9ddce23161..9453cd9b18 100644
+--- a/security/keymint/aidl/Android.bp
++++ b/security/keymint/aidl/Android.bp
+@@ -10,6 +10,7 @@ package {
+ aidl_interface {
+     name: "android.hardware.security.keymint",
+     vendor_available: true,
++    recovery_available: true,
+     srcs: [
+         "android/hardware/security/keymint/*.aidl",
+     ],
+diff --git a/security/keymint/support/Android.bp b/security/keymint/support/Android.bp
+index 9eb30fbedd..6847d547e5 100644
+--- a/security/keymint/support/Android.bp
++++ b/security/keymint/support/Android.bp
+@@ -59,6 +59,7 @@ cc_defaults {
+ // version are declared.
+ cc_library {
+     name: "libkeymint_support",
++    recovery_available: true,
+     cflags: [
+         "-DKEYMINT_HAL_V4",
+         "-DKEYMINT_HAL_V5",
+diff --git a/security/rkp/aidl/Android.bp b/security/rkp/aidl/Android.bp
+index df8a0ef7ff..511a9bb4db 100644
+--- a/security/rkp/aidl/Android.bp
++++ b/security/rkp/aidl/Android.bp
+@@ -10,6 +10,7 @@ package {
+ aidl_interface {
+     name: "android.hardware.security.rkp",
+     vendor_available: true,
++    recovery_available: true,
+     srcs: [
+         // This HAL was originally part of keymint.
+         "android/hardware/security/keymint/*.aidl",
+diff --git a/security/secretkeeper/aidl/Android.bp b/security/secretkeeper/aidl/Android.bp
+index 0002b6a5a2..ff2ad24cfa 100644
+--- a/security/secretkeeper/aidl/Android.bp
++++ b/security/secretkeeper/aidl/Android.bp
+@@ -20,6 +20,7 @@ package {
+ aidl_interface {
+     name: "android.hardware.security.secretkeeper",
+     vendor_available: true,
++    recovery_available: true,
+     srcs: ["android/hardware/security/secretkeeper/*.aidl"],
+     imports: [
+         "android.hardware.security.authgraph-V1",
+diff --git a/security/secureclock/aidl/Android.bp b/security/secureclock/aidl/Android.bp
+index 879922b646..6b74a12002 100644
+--- a/security/secureclock/aidl/Android.bp
++++ b/security/secureclock/aidl/Android.bp
+@@ -10,6 +10,7 @@ package {
+ aidl_interface {
+     name: "android.hardware.security.secureclock",
+     vendor_available: true,
++    recovery_available: true,
+     frozen: true,
+     srcs: [
+         "android/hardware/security/secureclock/*.aidl",
+diff --git a/security/sharedsecret/aidl/Android.bp b/security/sharedsecret/aidl/Android.bp
+index 29a490c0c9..e1d84b8c86 100644
+--- a/security/sharedsecret/aidl/Android.bp
++++ b/security/sharedsecret/aidl/Android.bp
+@@ -10,6 +10,7 @@ package {
+ aidl_interface {
+     name: "android.hardware.security.sharedsecret",
+     vendor_available: true,
++    recovery_available: true,
+     frozen: true,
+     srcs: [
+         "android/hardware/security/sharedsecret/*.aidl",
+diff --git a/weaver/aidl/Android.bp b/weaver/aidl/Android.bp
+index fa9a2860b2..8ce43898ff 100644
+--- a/weaver/aidl/Android.bp
++++ b/weaver/aidl/Android.bp
+@@ -11,6 +11,7 @@ package {
+ aidl_interface {
+     name: "android.hardware.weaver",
+     vendor_available: true,
++    recovery_available: true,
+     srcs: ["android/hardware/weaver/*.aidl"],
+     stability: "vintf",
+     backend: {

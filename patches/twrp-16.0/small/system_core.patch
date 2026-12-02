@@ -1,0 +1,116 @@
+diff --git a/fs_mgr/libdm/dm_target.cpp b/fs_mgr/libdm/dm_target.cpp
+index 8b5ab20b9..75d756c17 100644
+--- a/fs_mgr/libdm/dm_target.cpp
++++ b/fs_mgr/libdm/dm_target.cpp
+@@ -281,7 +281,9 @@ std::string DmTargetDefaultKey::GetParameterString() const {
+     argv.emplace_back(cipher_);
+     argv.emplace_back(key_);
+     if (!use_legacy_options_format_) {
+-        argv.emplace_back("0");  // iv_offset
++        // TWRP: iv_offset must match what the installed system used (the
++        // underlying partition's start sector); upstream hardcodes "0".
++        argv.emplace_back(std::to_string(iv_offset_));
+     }
+     argv.emplace_back(blockdev_);
+     argv.push_back(std::to_string(start_sector_));
+diff --git a/fs_mgr/libdm/include/libdm/dm_target.h b/fs_mgr/libdm/include/libdm/dm_target.h
+index 2d6f6e2a0..d1bf05589 100644
+--- a/fs_mgr/libdm/include/libdm/dm_target.h
++++ b/fs_mgr/libdm/include/libdm/dm_target.h
+@@ -320,12 +320,18 @@ class DmTargetDefaultKey final : public DmTarget {
+     void SetUseLegacyOptionsFormat() { use_legacy_options_format_ = true; }
+     void SetSetDun() { set_dun_ = true; }
+     void SetWrappedKeyV0() { is_hw_wrapped_ = true; }
++    // TWRP: upstream hardcodes iv_offset 0, but the installed ROM passes the
++    // block device's partition start sector here (it ends up in the dm table's
++    // iv_offset slot). A mismatch silently decrypts every sector with the wrong
++    // IV, so the filesystem magic is unreadable even though the key is right.
++    void SetIvOffset(uint64_t iv_offset) { iv_offset_ = iv_offset; }
+ 
+   private:
+     std::string cipher_;
+     std::string key_;
+     std::string blockdev_;
+     uint64_t start_sector_;
++    uint64_t iv_offset_ = 0;
+     bool use_legacy_options_format_ = false;
+     bool set_dun_ = false;
+     bool is_hw_wrapped_ = false;
+diff --git a/fs_mgr/libsnapshot/include/libsnapshot/snapshot.h b/fs_mgr/libsnapshot/include/libsnapshot/snapshot.h
+index 1a33064f3..0e36ed93a 100644
+--- a/fs_mgr/libsnapshot/include/libsnapshot/snapshot.h
++++ b/fs_mgr/libsnapshot/include/libsnapshot/snapshot.h
+@@ -436,6 +436,10 @@ class SnapshotManager final : public ISnapshotManager {
+ 
+     bool UpdateUsesUblk();
+     // Add new public entries above this line.
++    // Unmap all partitions that were mapped by CreateLogicalAndSnapshotPartitions.
++    // This should only be called in recovery.
++    bool UnmapAllPartitionsInRecovery();
++
+ 
+   private:
+     FRIEND_TEST(SnapshotTest, CleanFirstStageMount);
+@@ -817,10 +821,6 @@ class SnapshotManager final : public ISnapshotManager {
+     // Implementation of UnmapAllSnapshots(), with the lock provided.
+     bool UnmapAllSnapshots(LockedFile* lock);
+ 
+-    // Unmap all partitions that were mapped by CreateLogicalAndSnapshotPartitions.
+-    // This should only be called in recovery.
+-    bool UnmapAllPartitionsInRecovery();
+-
+     // Check no snapshot overflows. Note that this returns false negatives if the snapshot
+     // overflows, then is remapped and not written afterwards.
+     bool EnsureNoOverflowSnapshot(LockedFile* lock);
+diff --git a/init/Android.bp b/init/Android.bp
+index bc2ad0504..a740a16fd 100644
+--- a/init/Android.bp
++++ b/init/Android.bp
+@@ -274,6 +274,9 @@ cc_defaults {
+ cc_library_static {
+     name: "libinit",
+     defaults: ["libinit_defaults"],
++    visibility: [
++        "//bootable/recovery:__subpackages__",
++    ],
+ }
+ 
+ cc_library_static {
+diff --git a/init/selinux.cpp b/init/selinux.cpp
+index 93f6312a7..b776c8f6e 100644
+--- a/init/selinux.cpp
++++ b/init/selinux.cpp
+@@ -100,11 +100,16 @@ namespace {
+ enum EnforcingStatus { SELINUX_PERMISSIVE, SELINUX_ENFORCING };
+ 
+ EnforcingStatus StatusFromProperty() {
+-    std::string value;
+-    if (android::fs_mgr::GetKernelCmdline("androidboot.selinux", &value) && value == "permissive") {
+-        return SELINUX_PERMISSIVE;
+-    }
+-    if (android::fs_mgr::GetBootconfig("androidboot.selinux", &value) && value == "permissive") {
++    // TWRP: recovery needs permissive because the recovery ramdisk ships only
++    // the platform policy while the ported vendor HALs (qseecomd, keymaster,
++    // gatekeeper, keystore2) need vendor domains. On guacamole the same boot
++    // image also boots the installed Android (the bootloader sets
++    // force_normal_boot=1), and *Android's* init (from /system) decides SELinux
++    // from androidboot.selinux. Therefore recovery cannot rely on that flag:
++    // be permissive only when the bootloader reports a recovery boot.
++    std::string mode;
++    if ((android::fs_mgr::GetKernelCmdline("androidboot.mode", &mode) && mode == "recovery") ||
++        (android::fs_mgr::GetBootconfig("androidboot.mode", &mode) && mode == "recovery")) {
+         return SELINUX_PERMISSIVE;
+     }
+     return SELINUX_ENFORCING;
+diff --git a/libusbhost/Android.bp b/libusbhost/Android.bp
+index f8a73ad18..9ffa4a390 100644
+--- a/libusbhost/Android.bp
++++ b/libusbhost/Android.bp
+@@ -20,6 +20,7 @@ package {
+ 
+ cc_library {
+     name: "libusbhost",
++    recovery_available: true,
+     vendor_available: true,
+     host_supported: true,
+     srcs: ["usbhost.c"],
